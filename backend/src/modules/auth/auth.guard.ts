@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { DataStoreService } from '../../database/data-store';
+import { verifySessionToken } from './session-token';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -29,17 +30,28 @@ export class AuthGuard implements CanActivate {
     }
 
     const session = this.dataStore.findSession(sessionId);
-    if (!session) {
+    let userId = session?.userId;
+    let resolvedSessionId = session?.id;
+
+    if (!userId) {
+      const verified = verifySessionToken(sessionId);
+      if (verified) {
+        userId = verified.userId;
+        resolvedSessionId = verified.sessionId;
+      }
+    }
+
+    if (!userId) {
       throw new UnauthorizedException('Session expired or invalid. Please sign in again.');
     }
 
-    const user = this.dataStore.findUserById(session.userId);
+    const user = this.dataStore.findUserById(userId);
     if (!user) {
       throw new UnauthorizedException('User account no longer exists.');
     }
 
     request.user = user;
-    request.sessionId = session.id;
+    request.sessionId = resolvedSessionId;
     return true;
   }
 }

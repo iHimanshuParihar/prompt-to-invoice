@@ -26,7 +26,10 @@ interface DatabaseSchema {
 @Injectable()
 export class DataStoreService implements OnModuleInit {
   private readonly logger = new Logger(DataStoreService.name);
-  private readonly dataDir = path.resolve(__dirname, '../../data');
+  private readonly bundledDataDir = path.resolve(__dirname, '../../data');
+  private readonly dataDir = process.env.VERCEL
+    ? path.resolve('/tmp/prompt-to-invoice-data')
+    : this.bundledDataDir;
   private readonly filePath = path.resolve(this.dataDir, 'db.json');
 
   private data: DatabaseSchema = {
@@ -51,9 +54,12 @@ export class DataStoreService implements OnModuleInit {
   }
 
   private loadOrCreateDatabase() {
-    if (fs.existsSync(this.filePath)) {
+    const candidatePath = fs.existsSync(this.filePath)
+      ? this.filePath
+      : path.resolve(this.bundledDataDir, 'db.json');
+    if (fs.existsSync(candidatePath)) {
       try {
-        const raw = fs.readFileSync(this.filePath, 'utf-8');
+        const raw = fs.readFileSync(candidatePath, 'utf-8');
         const parsed = JSON.parse(raw);
         // Ensure new schema structure exists
         if (parsed.users && parsed.users.length > 0) {

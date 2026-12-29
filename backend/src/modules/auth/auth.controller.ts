@@ -17,6 +17,7 @@ import { LoginDto, RegisterDto } from './dto/auth.dto';
 import { AuthGuard } from './auth.guard';
 import { CurrentUser } from './current-user.decorator';
 import { User } from '../../database/models';
+import { createSessionToken } from './session-token';
 
 const COOKIE_NAME = 'pti_session';
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -51,10 +52,11 @@ export class AuthController {
     @Headers('user-agent') userAgent?: string,
   ) {
     const result = this.authService.login(dto, userAgent);
-    res.cookie(COOKIE_NAME, result.session.id, COOKIE_OPTIONS);
+    const token = createSessionToken(result.user.id, result.session.id, result.session.expiresAt);
+    res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
     return {
       user: result.user,
-      sessionToken: result.session.id,
+      sessionToken: token,
       expiresAt: result.session.expiresAt,
     };
   }
@@ -68,10 +70,11 @@ export class AuthController {
     @Headers('user-agent') userAgent?: string,
   ) {
     const result = this.authService.register(dto, userAgent);
-    res.cookie(COOKIE_NAME, result.session.id, COOKIE_OPTIONS);
+    const token = createSessionToken(result.user.id, result.session.id, result.session.expiresAt);
+    res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
     return {
       user: result.user,
-      sessionToken: result.session.id,
+      sessionToken: token,
       expiresAt: result.session.expiresAt,
     };
   }
