@@ -396,3 +396,24 @@ To maintain a clean Git history:
 ## 📄 License
 
 This project is licensed under the **MIT License**. Feel free to use, modify, and distribute for commercial and private projects.
+
+
+<img width="1679" height="942" alt="Screenshot 2026-12-30 at 2 03 47 AM" src="https://github.com/user-attachments/assets/55b636a6-a284-4cc1-b3c5-5d0e3a35984c" />
+<img width="1680" height="939" alt="Screenshot 2026-12-30 at 2 04 24 AM" src="https://github.com/user-attachments/assets/c19c7c31-f0f2-494b-87ea-43761ecb443e" />
+<img width="1680" height="944" alt="Screenshot 2026-12-30 at 2 04 34 AM" src="https://github.com/user-attachments/assets/dc49e064-0ba7-4ca0-acaf-8dd2d6b6d874" />
+<img width="1680" height="941" alt="Screenshot 2026-12-30 at 2 04 40 AM" src="https://github.com/user-attachments/assets/9323f218-81a4-4293-ba10-6f5a3aa0da88" />
+<img width="1680" height="938" alt="Screenshot 2026-12-30 at 2 04 47 AM" src="https://github.com/user-attachments/assets/a8f2868d-58a7-4eb6-9e07-30d6c356548f" />
+<img width="1680" height="942" alt="Screenshot 2026-12-30 at 2 04 58 AM" src="https://github.com/user-attachments/assets/4b88719b-d03d-46f4-8be0-449c39aafa16" />
+
+
+
+
+
+
+
+
+
+
+
+
+
