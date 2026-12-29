@@ -1,13 +1,36 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
+const TOKEN_STORAGE_KEY = 'pti_session_token';
+
+function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setStoredToken(token: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {}
+}
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const fullUrl = `${API_BASE_URL}${url}`;
+  const token = getStoredToken();
   try {
     const res = await fetch(fullUrl, {
       ...options,
       credentials: 'include', // Send & receive HTTP-only session cookies
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options?.headers || {}),
       },
     });
@@ -34,22 +57,33 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   // Auth & Session
-  login: (dto: { email: string; password: string }) =>
-    fetchJson<{ user: any; message: string }>('/api/auth/login', {
+  login: async (dto: { email: string; password: string }) => {
+    const res = await fetchJson<{ user: any; sessionToken?: string; message?: string }>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(dto),
-    }),
+    });
+    if (res.sessionToken) setStoredToken(res.sessionToken);
+    return res;
+  },
 
-  register: (dto: { name: string; email: string; password: string; currency?: string }) =>
-    fetchJson<{ user: any; message: string }>('/api/auth/register', {
+  register: async (dto: { name: string; email: string; password: string; currency?: string }) => {
+    const res = await fetchJson<{ user: any; sessionToken?: string; message?: string }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(dto),
-    }),
+    });
+    if (res.sessionToken) setStoredToken(res.sessionToken);
+    return res;
+  },
 
-  logout: () =>
-    fetchJson<{ success: boolean; message: string }>('/api/auth/logout', {
-      method: 'POST',
-    }),
+  logout: async () => {
+    try {
+      return await fetchJson<{ success: boolean; message: string }>('/api/auth/logout', {
+        method: 'POST',
+      });
+    } finally {
+      setStoredToken(null);
+    }
+  },
 
   getMe: () => fetchJson<{ user: any }>('/api/auth/me'),
 

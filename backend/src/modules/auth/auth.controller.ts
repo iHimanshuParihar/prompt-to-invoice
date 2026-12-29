@@ -19,11 +19,21 @@ import { CurrentUser } from './current-user.decorator';
 import { User } from '../../database/models';
 
 const COOKIE_NAME = 'pti_session';
-const COOKIE_OPTIONS = {
+const IS_PROD = process.env.NODE_ENV === 'production';
+const COOKIE_SAME_SITE =
+  (process.env.COOKIE_SAME_SITE as 'lax' | 'strict' | 'none' | undefined) ||
+  (IS_PROD ? 'none' : 'lax');
+const COOKIE_SECURE = COOKIE_SAME_SITE === 'none' ? true : IS_PROD;
+
+const COOKIE_BASE_OPTIONS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax' as const,
+  secure: COOKIE_SECURE,
+  sameSite: COOKIE_SAME_SITE,
   path: '/',
+};
+
+const COOKIE_OPTIONS = {
+  ...COOKIE_BASE_OPTIONS,
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 };
 
@@ -74,7 +84,7 @@ export class AuthController {
     if (sessionId) {
       this.authService.logout(sessionId);
     }
-    res.clearCookie(COOKIE_NAME, { path: '/' });
+    res.clearCookie(COOKIE_NAME, COOKIE_BASE_OPTIONS);
     return { success: true, message: 'Logged out successfully.' };
   }
 
